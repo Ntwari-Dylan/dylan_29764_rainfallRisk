@@ -52,3 +52,4 @@ There are 1,080 missing cells in the rainfall-related columns:
 - `r3q`: 288
 
 All other columns have 0 missing values.
+- **Area-code inconsistency:** `RW36` is associated with two Level 2 area IDs (`1011443` and `1011471`); the dataset has 36 distinct `adm_id` values but 35 distinct `pcode` values.
