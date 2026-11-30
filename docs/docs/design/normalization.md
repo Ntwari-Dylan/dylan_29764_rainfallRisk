@@ -12,10 +12,61 @@ The raw data has no visible repeating groups, but it has not yet been separated 
 | 1993-02-11 | 2 | 1011455 | RW13 | 7.0 | 26.571428 | 30.823810 | 94.571430 | 82.09524 | 296.714300 | 257.56668 | 88.12974 | 114.324760 | 114.90959 | final | HDX | 2026-04-08 |
 | 2024-04-21 | 2 | 1011449 | RW45 | 27.0 | 91.259260 | 49.492590 | 195.444440 | 169.61604 | 329.629640 | 404.88025 | 176.64650 | 114.791534 | 81.64083 | final | HDX | 2026-04-08 |
 
-## 2. First Normal Form (1NF)
+## 3. Second Normal Form (2NF)
 
-A table is in 1NF when each field contains one value and there are no repeating groups.
+To achieve 2NF, the table must first be in 1NF, and every non-key attribute must depend on the whole primary key, not just part of it.
 
-The raw dataset satisfies 1NF because each column contains a single value for each record. For example, each record has one date, one administrative area ID, one version, and one value for each rainfall indicator. There are no lists or multiple values stored in a single field.
+In the original dataset, the composite primary key is:
 
-Therefore, the table structure remains the same in 1NF. No columns are split at this stage.
+**(adm_id, date)**
+
+This is because each rainfall record belongs to one administrative area and one dekadal date.
+
+During the data analysis, the following partial dependencies were identified:
+
+1. `adm_id → adm_level, pcode, n_pixels`
+2. `date → version`
+
+These attributes depend on only part of the composite key. To remove these partial dependencies, the original table is divided into three related tables.
+
+### Tables after 2NF
+
+**1. AdministrativeArea**
+
+| Column | Key |
+|---|---|
+| adm_id | Primary Key (PK) |
+| adm_level | |
+| pcode | |
+| n_pixels | |
+
+**2. RainfallPeriod**
+
+| Column | Key |
+|---|---|
+| date | Primary Key (PK) |
+| version | |
+
+**3. RainfallObservation**
+
+| Column | Key |
+|---|---|
+| adm_id | Primary Key (PK), Foreign Key (FK) |
+| date | Primary Key (PK), Foreign Key (FK) |
+| rfh | |
+| rfh_avg | |
+| r1h | |
+| r1h_avg | |
+| r3h | |
+| r3h_avg | |
+| rfq | |
+| r1q | |
+| r3q | |
+
+The primary key of RainfallObservation is the combination of `adm_id` and `date`.
+
+### Explanation
+
+The AdministrativeArea table stores administrative information once for each area. The RainfallPeriod table stores the date and its version once. The RainfallObservation table stores rainfall measurements and links each observation to its area and period.
+
+This separation removes the partial dependencies and organizes the data into Second Normal Form (2NF).
