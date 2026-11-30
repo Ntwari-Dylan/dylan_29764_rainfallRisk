@@ -72,7 +72,7 @@ The AdministrativeArea table stores administrative information once for each are
 This separation removes the partial dependencies and organizes the data into Second Normal Form (2NF).
 ## 4. Third Normal Form (3NF)
 
-A table is in Third Normal Form (3NF) when it is already in Second Normal Form (2NF) and has no transitive dependencies. This means that non-key attributes must depend directly on the primary key, not on other non-key attributes.
+A table is in Third Normal Form (3NF) when it is already in Second Normal Form (2NF) and has no transitive dependencies. This means that non-key attributes must depend directly on the primary key.
 
 After examining the dataset, the following dependencies were identified:
 
@@ -80,12 +80,7 @@ After examining the dataset, the following dependencies were identified:
 2. `date → version`
 3. `(adm_id, date) → rainfall measurements`
 
-The original dataset contains two metadata fields:
-
-- `esa_source`: contains only `HDX`.
-- `esa_processed`: contains only `2026-04-08`.
-
-These values are constant throughout the dataset, so they are treated as dataset-level metadata rather than repeated in every rainfall observation.
+The fields `esa_source` and `esa_processed` contain constant values throughout the dataset. Therefore, they are separated into a DatasetMetadata table to avoid repeating dataset-level information.
 
 ### Final Tables After 3NF
 
@@ -104,6 +99,7 @@ These values are constant throughout the dataset, so they are treated as dataset
 |---|---|
 | `date` | Primary Key (PK) |
 | `version` | |
+| `metadata_id` | Foreign Key (FK) |
 
 **3. RainfallObservation**
 
@@ -121,12 +117,22 @@ These values are constant throughout the dataset, so they are treated as dataset
 | `r1q` | |
 | `r3q` | |
 
+**4. DatasetMetadata**
+
+| Column | Key |
+|---|---|
+| `metadata_id` | Primary Key (PK) |
+| `esa_source` | |
+| `esa_processed` | |
+
 ### Explanation
 
-The `AdministrativeArea` table stores administrative information for each area. The `RainfallPeriod` table stores each rainfall date and its version. The `RainfallObservation` table stores the rainfall measurements and connects each area to its corresponding rainfall period.
+The AdministrativeArea table stores information about each administrative area. The RainfallPeriod table stores rainfall dates and their versions. The RainfallObservation table stores rainfall measurements and connects each area to its corresponding rainfall period.
 
-This separation reduces unnecessary repetition and improves data consistency.
+The DatasetMetadata table stores the source and processing date of the dataset. The `metadata_id` field connects DatasetMetadata to RainfallPeriod through a foreign key.
+
+This design reduces unnecessary repetition and separates the information into four related tables.
 
 ### Conclusion
 
-The normalization process transformed the original rainfall dataset into three related tables. The proposed structure separates administrative information, rainfall periods, and rainfall observations. It provides a foundation for the logical database design and the later implementation in Oracle Database.
+The normalization process transforms the original dataset into four related tables. The proposed structure separates administrative areas, rainfall periods, rainfall observations, and dataset metadata. It provides a foundation for the logical database design and later implementation in Oracle Database.
