@@ -33,11 +33,22 @@ The rainfall data includes satellite-based estimates. Rainfall measurements alon
 
 The combined dataset contains 58,680 records and 17 columns.
 
-- Missing values: `r1h`, `r1h_avg`, and `r1q` each contain 72 missing values. `r3h`, `r3h_avg`, and `r3q` each contain 288 missing values. The total is 1,080 missing cells.
-- Exact duplicate rows: 0.
-- Repeated records with the same date, administrative level, and area ID: 0.
-- Negative values in the nine rainfall-related columns checked: 0.
-- Administrative levels: 8,150 records at level 1 and 50,530 at level 2.
-- Unique area codes (`pcode`): 35.
+- **Date range:** 1981-01-01 to 2026-04-01
+- **Administrative levels:** Level 1 — 8,150 records; Level 2 — 50,530 records
+- **Unique area codes (`pcode`):** 35
+- **Exact duplicate rows:** 0
+- **Repeated area-date records:** 0
+- **Negative values in rainfall fields:** 0
 
-No data has been cleaned or modified. The missing values will be handled during the cleaning stage in Phase IV.
+### Missing Values
+
+There are 1,080 missing cells in the rainfall-related columns:
+
+- `r1h`: 72
+- `r1h_avg`: 72
+- `r1q`: 72
+- `r3h`: 288
+- `r3h_avg`: 288
+- `r3q`: 288
+
+All other columns have 0 missing values.
