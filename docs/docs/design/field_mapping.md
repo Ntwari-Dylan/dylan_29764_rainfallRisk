@@ -45,3 +45,14 @@ The following conversions will be considered during database implementation:
 - `esa_processed`: date.
 
 The original Parquet files will remain unchanged. Data cleaning and conversion will be performed on working copies during implementation.
+## Additional Database Field
+
+The following field will be introduced during database design. It does not exist in the original raw dataset.
+
+| Field | Target Table | Key | Explanation |
+|---|---|---|---|
+| metadata_id | DatasetMetadata | Primary Key (PK) | Uniquely identifies the dataset metadata record. |
+
+The `metadata_id` field will also be included in the RainfallPeriod table as a Foreign Key (FK). It connects each rainfall period to its dataset metadata.
+
+This field will be generated during database implementation.
