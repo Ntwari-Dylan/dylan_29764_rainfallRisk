@@ -70,3 +70,63 @@ The primary key of RainfallObservation is the combination of `adm_id` and `date`
 The AdministrativeArea table stores administrative information once for each area. The RainfallPeriod table stores the date and its version once. The RainfallObservation table stores rainfall measurements and links each observation to its area and period.
 
 This separation removes the partial dependencies and organizes the data into Second Normal Form (2NF).
+## 4. Third Normal Form (3NF)
+
+A table is in Third Normal Form (3NF) when it is already in Second Normal Form (2NF) and has no transitive dependencies. This means that non-key attributes must depend directly on the primary key, not on other non-key attributes.
+
+After examining the dataset, the following dependencies were identified:
+
+1. `adm_id → adm_level, pcode, n_pixels`
+2. `date → version`
+3. `(adm_id, date) → rainfall measurements`
+
+The original dataset contains two metadata fields:
+
+- `esa_source`: contains only `HDX`.
+- `esa_processed`: contains only `2026-04-08`.
+
+These values are constant throughout the dataset, so they are treated as dataset-level metadata rather than repeated in every rainfall observation.
+
+### Final Tables After 3NF
+
+**1. AdministrativeArea**
+
+| Column | Key |
+|---|---|
+| `adm_id` | Primary Key (PK) |
+| `adm_level` | |
+| `pcode` | |
+| `n_pixels` | |
+
+**2. RainfallPeriod**
+
+| Column | Key |
+|---|---|
+| `date` | Primary Key (PK) |
+| `version` | |
+
+**3. RainfallObservation**
+
+| Column | Key |
+|---|---|
+| `adm_id` | Primary Key (PK), Foreign Key (FK) |
+| `date` | Primary Key (PK), Foreign Key (FK) |
+| `rfh` | |
+| `rfh_avg` | |
+| `r1h` | |
+| `r1h_avg` | |
+| `r3h` | |
+| `r3h_avg` | |
+| `rfq` | |
+| `r1q` | |
+| `r3q` | |
+
+### Explanation
+
+The `AdministrativeArea` table stores administrative information for each area. The `RainfallPeriod` table stores each rainfall date and its version. The `RainfallObservation` table stores the rainfall measurements and connects each area to its corresponding rainfall period.
+
+This separation reduces unnecessary repetition and improves data consistency.
+
+### Conclusion
+
+The normalization process transformed the original rainfall dataset into three related tables. The proposed structure separates administrative information, rainfall periods, and rainfall observations. It provides a foundation for the logical database design and the later implementation in Oracle Database.
