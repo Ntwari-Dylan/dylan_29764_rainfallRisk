@@ -1,75 +1,147 @@
+
 # Data Dictionary
+## Rwanda Rainfall Monitoring and Flood Risk Assessment System
 
-## 1. Introduction
+**Student:** Ishimwe Ntwari Dylan  
+**Student ID:** 29764  
+**Group:** I  
+**Course:** INSY 8311 – Database Development with PL/SQL  
+**Database:** Oracle 21c  
+**PDB:** GROUPI_29764_DYLAN_RAINRISK_DB
 
-This data dictionary describes the four tables proposed for the Rwanda Rainfall Monitoring and Flood Risk Assessment System. It explains the purpose of each column, its key status, meaning, and whether a value is required or must be unique.
+---
 
-## 2. AdministrativeArea Table
+## 1. Dataset Metadata
 
-This table stores information about administrative areas in Rwanda.
+Stores information about the source and processing date of the rainfall dataset.
 
-| Column | Key | Description | Required | Unique |
+| Column | Data Type | Null? | Key / Constraint | Description |
 |---|---|---|---|---|
-| adm_id | PK | Unique identifier for an administrative area. | Yes | Yes |
-| adm_level | | Administrative level of the area. | Yes | No |
-| pcode | | Area code provided by the dataset. | Yes | No |
-| n_pixels | | Number of pixels associated with the administrative area. | Yes | No |
+| metadata_id | NUMBER(10,0) | No | PK | Unique metadata identifier |
+| esa_source | VARCHAR2(100) | No | NOT NULL | Dataset source |
+| esa_processed | DATE | No | NOT NULL | Dataset processing date |
 
-## 3. RainfallPeriod Table
+**Expected records:** 1
 
-This table stores the dekadal rainfall dates and their data versions.
+## 2. Administrative Area
 
-| Column | Key | Description | Required | Unique |
+Stores information about the geographical administrative areas.
+
+| Column | Data Type | Null? | Key / Constraint | Description |
 |---|---|---|---|---|
-| date | PK | Date representing the beginning of a dekadal rainfall period. | Yes | Yes |
-| version | | Version of the rainfall data: final, prelim, or forecast. | Yes | No |
-| metadata_id | FK | Identifies the dataset metadata associated with the rainfall period. | Yes | No |
+| adm_id | NUMBER(10,0) | No | PK | Unique administrative area identifier |
+| adm_level | NUMBER(1,0) | No | NOT NULL, CHECK | Administrative level (1 or 2) |
+| pcode | VARCHAR2(20) | No | NOT NULL | Administrative area code |
+| n_pixels | NUMBER(3,0) | No | NOT NULL, CHECK | Number of pixels representing the area |
 
-## 4. RainfallObservation Table
+**Expected records:** 36
 
-This table stores rainfall measurements for each administrative area and rainfall period.
+## 3. Rainfall Period
 
-| Column | Key | Description | Required | Unique |
+Stores rainfall reporting dates, dataset versions and metadata references.
+
+| Column | Data Type | Null? | Key / Constraint | Description |
 |---|---|---|---|---|
-| adm_id | PK, FK | Identifies the administrative area. | Yes | No |
-| date | PK, FK | Identifies the rainfall period. | Yes | No |
-| rfh | | Rainfall indicator value. | No | No |
-| rfh_avg | | Average rainfall indicator value. | No | No |
-| r1h | | Rainfall indicator value. | No | No |
-| r1h_avg | | Average rainfall indicator value. | No | No |
-| r3h | | Rainfall indicator value. | No | No |
-| r3h_avg | | Average rainfall indicator value. | No | No |
-| rfq | | Rainfall indicator value. | No | No |
-| r1q | | Rainfall indicator value. | No | No |
-| r3q | | Rainfall indicator value. | No | No |
+| rainfall_date | DATE | No | PK | Unique rainfall reporting date |
+| version | VARCHAR2(20) | No | NOT NULL, CHECK | Dataset version: final, prelim or forecast |
+| metadata_id | NUMBER(10,0) | Yes | FK | Reference to dataset metadata |
 
-The combination of adm_id and date forms the composite primary key. Rainfall indicator fields are optional because the raw dataset contains missing values in some of these columns.
+**Expected records:** 1,630
 
-## 5. DatasetMetadata Table
+## 4. Rainfall Observation
 
-This table stores information about the source and processing date of the dataset.
+Stores rainfall measurements for each administrative area and reporting date.
 
-| Column | Key | Description | Required | Unique |
+| Column | Data Type | Null? | Key / Constraint | Description |
 |---|---|---|---|---|
-| metadata_id | PK | Unique identifier for the dataset metadata record. | Yes | Yes |
-| esa_source | | Source of the rainfall dataset. | Yes | No |
-| esa_processed | | Date when the dataset was processed. | Yes | No |
+| adm_id | NUMBER(10,0) | No | PK, FK | Administrative area identifier |
+| rainfall_date | DATE | No | PK, FK | Rainfall reporting date |
+| rfh | NUMBER(12,6) | Yes | — | Rainfall indicator |
+| rfh_avg | NUMBER(12,6) | Yes | — | Average rainfall indicator |
+| r1h | NUMBER(12,6) | Yes | — | One-hour rainfall indicator |
+| r1h_avg | NUMBER(12,6) | Yes | — | Average one-hour rainfall |
+| r3h | NUMBER(12,6) | Yes | — | Three-hour rainfall indicator |
+| r3h_avg | NUMBER(12,6) | Yes | — | Average three-hour rainfall |
+| rfq | NUMBER(12,6) | Yes | — | Rainfall quality indicator |
+| r1q | NUMBER(12,6) | Yes | — | One-hour quality indicator |
+| r3q | NUMBER(12,6) | Yes | — | Three-hour quality indicator |
 
-## 6. Relationships Between Tables
+**Expected records:** 58,680
 
-The proposed database contains the following relationships:
+---
 
-1. AdministrativeArea to RainfallObservation: One-to-Many.
-2. RainfallPeriod to RainfallObservation: One-to-Many.
-3. DatasetMetadata to RainfallPeriod: One-to-Many.
+## 5. Primary Keys
 
-Each rainfall observation belongs to one administrative area and one rainfall period. Each rainfall period is associated with one dataset metadata record.
+| Table | Primary Key |
+|---|---|
+| dataset_metadata | metadata_id |
+| administrative_area | adm_id |
+| rainfall_period | rainfall_date |
+| rainfall_observation | adm_id, rainfall_date |
 
-## 7. Notes
+The composite primary key in rainfall_observation prevents duplicate observations for the same administrative area and rainfall date.
 
-- PK means Primary Key.
-- FK means Foreign Key.
-- The combination of adm_id and date uniquely identifies a rainfall observation.
-- The pcode field is not unique because RW36 appears with two different administrative IDs in the raw dataset.
-- Rainfall indicator fields can contain missing values.
-- Oracle data types and column sizes will be defined during Phase IV implementation.
+## 6. Foreign Keys and Delete Rules
+
+| Constraint | Child Table | Parent Table | Delete Rule |
+|---|---|---|---|
+| fk_period_metadata | rainfall_period | dataset_metadata | ON DELETE SET NULL |
+| fk_obs_area | rainfall_observation | administrative_area | NO ACTION |
+| fk_obs_period | rainfall_observation | rainfall_period | ON DELETE CASCADE |
+
+The metadata reference is optional because a rainfall period may exist without a metadata record.
+
+Deleting a rainfall period removes its associated observations. Deleting an administrative area is prevented while observations reference it.
+
+## 7. Check Constraints
+
+| Constraint | Table | Rule |
+|---|---|---|
+| ck_adm_area_level | administrative_area | adm_level IN (1,2) |
+| ck_adm_area_pixels | administrative_area | n_pixels > 0 |
+| ck_rainfall_period_version | rainfall_period | version IN ('final','prelim','forecast') |
+
+## 8. Indexes
+
+All indexes are stored in the RAINRISK_IDX tablespace.
+
+| Index | Table | Purpose |
+|---|---|---|
+| PK_DATASET_METADATA | dataset_metadata | Primary key lookup |
+| PK_ADMINISTRATIVE_AREA | administrative_area | Primary key lookup and area foreign key support |
+| PK_RAINFALL_PERIOD | rainfall_period | Primary key lookup |
+| PK_RAINFALL_OBSERVATION | rainfall_observation | Composite primary key lookup and area foreign key support |
+| IDX_PERIOD_METADATA | rainfall_period | Metadata foreign key lookup |
+| IDX_OBS_PERIOD | rainfall_observation | Reporting date foreign key lookup |
+| IDX_OBS_DATE_AREA | rainfall_observation | Composite date and area searches |
+| IDX_UQ_METADATA_SOURCE | dataset_metadata | Unique function-based index on UPPER(esa_source) and esa_processed |
+
+## 9. Database Views
+
+| View | Purpose |
+|---|---|
+| vw_rainfall_reporting | Joins rainfall observations with administrative areas, periods and metadata |
+| vw_rainfall_summary | Summarizes rainfall observations by reporting date |
+| vw_rainfall_protected | Provides read-only access to selected reporting information |
+
+## 10. Normalization
+
+The database design follows Third Normal Form (3NF).
+
+- Dataset metadata is separated from rainfall periods.
+- Administrative area details are stored independently.
+- Rainfall periods are stored independently from measurements.
+- Rainfall observations reference both administrative areas and rainfall periods.
+- Repeated administrative and metadata information is not unnecessarily duplicated.
+
+## 11. Final Data Counts
+
+| Table | Loaded Records |
+|---|---:|
+| dataset_metadata | 1 |
+| administrative_area | 36 |
+| rainfall_period | 1,630 |
+| rainfall_observation | 58,680 |
+| **Total** | **60,347** |
+
+All four tables were loaded successfully and validated. No orphan observations were found.
