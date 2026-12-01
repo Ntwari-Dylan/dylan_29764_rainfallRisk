@@ -30,3 +30,16 @@
 - The update procedure test was rolled back; the original data was preserved.
 - The rollback demonstration deliberately raised an error after an update, then rolled back to a savepoint. The original value was restored.
 - Analytic queries ran successfully against the Phase IV data.
+
+### Additional edge-case tests
+
+- Area summary with an area ID that has no observations: count `0`, average `NULL`, and the expected no-observations message.
+- Package observation count for the same area and date range: `0`.
+- Update using a nonexistent observation: correctly raised `ORA-20002`.
+- Summary with a reversed date range: correctly raised `ORA-20011`.
+- Total rainfall with a reversed date range: correctly raised `ORA-20021`.
+- Area lookup using a missing ID: correctly raised `ORA-20031`.
+- Top rainfall areas with a reversed date range: correctly raised `ORA-20041`.
+- Invalid negative rainfall: correctly raised `ORA-20001`.
+- Package date-range validation: correctly raised `ORA-20051`.
+- Rollback test: the temporary update was rolled back and the original rainfall value was restored.
