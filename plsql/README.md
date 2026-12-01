@@ -9,7 +9,7 @@
 
 ### 1. What business problems do the procedures and functions solve, and why should the logic be in the database?
 
-Procedures will add and update rainfall observations, register administrative areas, and process rainfall records in bulk. Functions will calculate rainfall summaries, look up administrative-area information, validate rainfall values, and return rainfall comparisons.
+Procedures will update rainfall observations, calculate rainfall summaries for administrative areas, and process rainfall records in bulk.. Functions will calculate rainfall summaries, look up administrative-area information, validate rainfall values, and return rainfall comparisons.
 
 Keeping these rules in the database applies the same validation and calculations whenever the database is accessed, rather than relying on each application to implement them separately.
 
