@@ -218,6 +218,7 @@ The dashboard is intended for analysis and reporting. The business rules remain 
 
 **Supporting files:** `innovation/`
 
+
 ## 12. Data Pipeline
 
 The system follows a data pipeline that connects the rainfall source to the final analytical dashboard.
@@ -233,7 +234,14 @@ The system follows a data pipeline that connects the rainfall source to the fina
 7. **Innovation:** Connect Power BI to Oracle reporting views.
 8. **Final Results:** Display rainfall summaries, trends, and comparisons.
 
+### Data Pipeline Diagram
+
+The following diagram illustrates the complete flow of data through the system.
+
+![Rwanda Rainfall Data Pipeline](docs/pipeline/data_pipeline.png)
+
 **Pipeline documentation:** `docs/pipeline/`
+
 
 ## 13. Challenges Encountered
 
